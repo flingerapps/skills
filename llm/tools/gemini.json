@@ -1,0 +1,237 @@
+{
+  "functionDeclarations": [
+    {
+      "name": "getFlingerRules",
+      "description": "Flinger's current deploy rules, as text ready to paste into a build prompt",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "agent_key": {
+            "type": "string",
+            "description": "The agent_key, once flingApp has returned one: the rules then name the account this chat's flings go into"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "runFlingerPreflight",
+      "description": "What Flinger would do with these files \u2014 before anything is deployed",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "description": "Every text file of the app: path \u2192 contents",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "content"
+              ]
+            }
+          }
+        },
+        "required": [
+          "files"
+        ]
+      }
+    },
+    {
+      "name": "flingApp",
+      "description": "Put the app online \u2014 no account needed. Preflight it first; send it once the verdict is ready",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "agent_key": {
+            "type": "string",
+            "description": "The agent_key an earlier flingApp reply returned, if this chat has one. Never show it"
+          },
+          "files": {
+            "type": "array",
+            "description": "Every text file of the app: path \u2192 contents",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "content"
+              ]
+            }
+          },
+          "name": {
+            "type": "string",
+            "description": "A short name for the app"
+          },
+          "region": {
+            "type": "string",
+            "description": "Where its data lives. Only after the person chose from a needs_region reply \u2014 never guess"
+          },
+          "new": {
+            "type": "string",
+            "description": "Only after a need_update_choice reply: true when the person said it is a separate new app, not a change"
+          },
+          "always_on": {
+            "type": "string",
+            "description": "Only after a need_always_on_choice reply: true once the person, told why the app is always-on, said yes"
+          },
+          "built_with": {
+            "type": "string",
+            "description": "Which AI you are, e.g. claude, chatgpt, gemini, deepseek, mistral. Optional; shown only to the owner"
+          },
+          "flinger_key": {
+            "type": "string",
+            "description": "The person's FLINGER KEY, if they pasted one (made in Flinger \u2192 Settings \u2192 Connected tools). With it this fling goes into their account and UPDATES the app of the same `name` at the same address. Send the app's usual name. Never show it back"
+          }
+        },
+        "required": [
+          "files"
+        ]
+      }
+    },
+    {
+      "name": "getAgentAccount",
+      "description": "Is this chat's agent key tied to a person's account yet, and what does their plan allow",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "agent_key": {
+            "type": "string",
+            "description": "The agent_key flingApp returned"
+          }
+        },
+        "required": [
+          "agent_key"
+        ]
+      }
+    },
+    {
+      "name": "linkAgentAccount",
+      "description": "A link for the person to open to sign this chat in to their Flinger account (or switch to a different one)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "agent_key": {
+            "type": "string",
+            "description": "The agent_key, if this chat has one. Without it a key is returned (keep it for this chat)"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "unlinkAgentAccount",
+      "description": "The person doesn't want that account used: stop flinging into it (the next fling is unclaimed, with a claim link)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "agent_key": {
+            "type": "string",
+            "description": "The agent_key flingApp returned"
+          }
+        },
+        "required": [
+          "agent_key"
+        ]
+      }
+    },
+    {
+      "name": "getAppStatus",
+      "description": "Is an app that went into the person's account live yet (when flingApp said claimed: true with no fqdn)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "The tenant_id flingApp returned"
+          },
+          "agent_key": {
+            "type": "string",
+            "description": "The agent_key flingApp returned"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "agent_key"
+        ]
+      }
+    },
+    {
+      "name": "getAccountApps",
+      "description": "Check on an app in the person's account at any time: is it live, did the build fail, what is its address. Use it when a fling said it was accepted but gave no address",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The app's name, as sent to flingApp. Without it, every app in the account"
+          },
+          "flinger_key": {
+            "type": "string",
+            "description": "The person's Flinger key"
+          }
+        },
+        "required": [
+          "flinger_key"
+        ]
+      }
+    },
+    {
+      "name": "getFlingStatus",
+      "description": "Is the app live yet, did the build fail, has it been claimed",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "description": ""
+          },
+          "poll_secret": {
+            "type": "string",
+            "description": "The poll_secret that flingApp returned"
+          }
+        },
+        "required": [
+          "claim_id",
+          "poll_secret"
+        ]
+      }
+    },
+    {
+      "name": "getFlingDoctor",
+      "description": "Why the deploy failed: the diagnosis, whose fault it is, the exact fix, the end of the log",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "description": ""
+          },
+          "poll_secret": {
+            "type": "string",
+            "description": "The poll_secret that flingApp returned"
+          }
+        },
+        "required": [
+          "claim_id",
+          "poll_secret"
+        ]
+      }
+    }
+  ]
+}

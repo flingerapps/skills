@@ -1,0 +1,534 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Flinger deploy rules",
+    "version": "2026-11-27b",
+    "description": "What Flinger runs and requires \u2014 fetch before writing a build prompt, and paste the returned text verbatim as its last section. Preflight an app's files, put them online, and read why a deploy failed."
+  },
+  "servers": [
+    {
+      "url": "https://go.flinger.ai/api"
+    }
+  ],
+  "paths": {
+    "/v1/capabilities": {
+      "get": {
+        "operationId": "getFlingerRules",
+        "summary": "Flinger's current deploy rules, as text ready to paste into a build prompt",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "text"
+              ],
+              "default": "text"
+            }
+          },
+          {
+            "name": "X-Flinger-Agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent_key, once flingApp has returned one: the rules then name the account this chat's flings go into"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The rules and their version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "contract_version": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "contract_version",
+                    "text"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/preflight": {
+      "post": {
+        "operationId": "runFlingerPreflight",
+        "summary": "What Flinger would do with these files \u2014 before anything is deployed",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "files"
+                ],
+                "properties": {
+                  "files": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Every text file of the app: path \u2192 contents"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ready | fix_first | blocked, and why",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "verdict": {
+                      "type": "string",
+                      "enum": [
+                        "ready",
+                        "fix_first",
+                        "blocked"
+                      ]
+                    },
+                    "must_fix": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "should_fix": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "flinger_will": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "keys_needed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "contract_version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "verdict"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fling": {
+      "post": {
+        "operationId": "flingApp",
+        "summary": "Put the app online \u2014 no account needed. Preflight it first; send it once the verdict is ready",
+        "parameters": [
+          {
+            "name": "X-Flinger-Agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent_key an earlier flingApp reply returned, if this chat has one. Never show it"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "files"
+                ],
+                "properties": {
+                  "files": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Every text file of the app: path \u2192 contents"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "A short name for the app"
+                  },
+                  "region": {
+                    "type": "string",
+                    "description": "Where its data lives. Only after the person chose from a needs_region reply \u2014 never guess"
+                  },
+                  "new": {
+                    "type": "boolean",
+                    "description": "Only after a need_update_choice reply: true when the person said it is a separate new app, not a change"
+                  },
+                  "always_on": {
+                    "type": "boolean",
+                    "description": "Only after a need_always_on_choice reply: true once the person, told why the app is always-on, said yes"
+                  },
+                  "built_with": {
+                    "type": "string",
+                    "description": "Which AI you are, e.g. claude, chatgpt, gemini, deepseek, mistral. Optional; shown only to the owner"
+                  },
+                  "flinger_key": {
+                    "type": "string",
+                    "description": "The person's FLINGER KEY, if they pasted one (made in Flinger \u2192 Settings \u2192 Connected tools). With it this fling goes into their account and UPDATES the app of the same `name` at the same address. Send the app's usual name. Never show it back"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The live address, the claim link and the poll secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "reply": {
+                      "type": "string"
+                    },
+                    "fqdn": {
+                      "type": "string"
+                    },
+                    "claim_id": {
+                      "type": "string"
+                    },
+                    "claim_url": {
+                      "type": "string"
+                    },
+                    "poll_secret": {
+                      "type": "string"
+                    },
+                    "agent_key": {
+                      "type": "string",
+                      "description": "Only on the first fling. Keep it for this chat; never show it"
+                    },
+                    "claimed": {
+                      "type": "boolean",
+                      "description": "true: it went into the person's own account"
+                    },
+                    "ai_note": {
+                      "type": "string"
+                    },
+                    "missing_secrets": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "needs_region": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "always_on_why": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Why it would be an always-on app"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agent/me": {
+      "get": {
+        "operationId": "getAgentAccount",
+        "summary": "Is this chat's agent key tied to a person's account yet, and what does their plan allow",
+        "parameters": [
+          {
+            "name": "X-Flinger-Agent",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent_key flingApp returned"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "linked (true only when Flinger confirms it), plan, limits, usage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unknown key"
+          }
+        }
+      }
+    },
+    "/v1/agent/link": {
+      "post": {
+        "operationId": "linkAgentAccount",
+        "summary": "A link for the person to open to sign this chat in to their Flinger account (or switch to a different one)",
+        "parameters": [
+          {
+            "name": "X-Flinger-Agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent_key, if this chat has one. Without it a key is returned (keep it for this chat)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "url: give it to the person; signed_in_as: the account now (masked) or null; agent_key: only when one was just made. Then poll getAgentAccount until linked is true",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agent/unlink": {
+      "post": {
+        "operationId": "unlinkAgentAccount",
+        "summary": "The person doesn't want that account used: stop flinging into it (the next fling is unclaimed, with a claim link)",
+        "parameters": [
+          {
+            "name": "X-Flinger-Agent",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent_key flingApp returned"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "linked is now false",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unknown key"
+          }
+        }
+      }
+    },
+    "/v1/agent/apps/{tenant_id}": {
+      "get": {
+        "operationId": "getAppStatus",
+        "summary": "Is an app that went into the person's account live yet (when flingApp said claimed: true with no fqdn)",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The tenant_id flingApp returned"
+          },
+          {
+            "name": "X-Flinger-Agent",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent_key flingApp returned"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "live, failed, state, fqdn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unknown key"
+          },
+          "403": {
+            "description": "Key not linked to an account"
+          },
+          "404": {
+            "description": "Not one of this account's apps"
+          }
+        }
+      }
+    },
+    "/v1/account/apps": {
+      "get": {
+        "operationId": "getAccountApps",
+        "summary": "Check on an app in the person's account at any time: is it live, did the build fail, what is its address. Use it when a fling said it was accepted but gave no address",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The app's name, as sent to flingApp. Without it, every app in the account"
+          },
+          {
+            "name": "X-Flinger-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The person's Flinger key"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "apps: [{tenant_id, name, live, failed, state, fqdn}]; build: the queued or failed deploy when no app of that name exists yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Key not valid"
+          }
+        }
+      }
+    },
+    "/v1/fling/{claim_id}": {
+      "get": {
+        "operationId": "getFlingStatus",
+        "summary": "Is the app live yet, did the build fail, has it been claimed",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Poll-Secret",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The poll_secret that flingApp returned"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "live, failed, deploy_state, state (open | claimed | expired)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fling/{claim_id}/doctor": {
+      "get": {
+        "operationId": "getFlingDoctor",
+        "summary": "Why the deploy failed: the diagnosis, whose fault it is, the exact fix, the end of the log",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Poll-Secret",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The poll_secret that flingApp returned"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deploy doctor's report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Terms of service
+    url: https://flinger.ai/terms/
+    about: Terms for using Flinger
+  - name: Privacy policy
+    url: https://flinger.ai/policy/
+    about: How Flinger handles data
