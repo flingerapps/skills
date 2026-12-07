@@ -52,7 +52,7 @@ Call the `getFlingerRules` tool (format=text).
 
 Use the returned `text` VERBATIM as the last section of the prompt you write, so its checklist is the
 last thing read. It is the only authority on what Flinger runs. If the fetch fails, use
-`knowledge/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-11-27b`.
+`knowledge/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-06a`.
 
 ## 3. Decide the shape
 
@@ -101,11 +101,11 @@ until the person holds the app, so:
    file(s) (several files: one folder, same names and paths); open https://go.flinger.ai (no account needed to start); choose "Upload a .zip or file" (one
    `index.html` works as it is; a folder goes in as a .zip). Say apps nobody claims are taken down after 1 hour, and that
    signing in to claim keeps it.
-4. Never say it is online. Offer nothing else about deploying. **Say this after handing over the files or the zip:** changing a Flinger app later works best in an assistant that can run
-commands or reach the internet (Claude Code, Codex, Cursor, or ChatGPT or Claude with tools on). There it signs in, or takes
-their Flinger key (Flinger → Settings → Connected tools → "Make a key"), and updates the SAME app at the same address. In
-this chat they can still ask for changes and upload the new zip at https://go.flinger.ai; Flinger asks "update it, or a new app?" and
-matches it by name.
+4. Never say it is online. Offer nothing else about deploying. **Say this after handing over the files or the zip:** to change it later, an assistant that runs commands or reaches the
+internet (Claude Code, Cursor, a chat with tools) signs in, or takes their Flinger key (Settings → Connected tools →
+"Make a key"), and updates the SAME app at its address. Here, ask for changes and upload the new zip at https://go.flinger.ai; Flinger
+asks "update it, or a new app?". An app's code is in Flinger (Versions tab → Download latest version): attach it here.
+Delete apps in Flinger only.
 
 With tools:
 

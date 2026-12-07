@@ -8,6 +8,8 @@
     python scripts/fling.py --probe                   # can this environment reach Flinger at all? (ONLINE / OFFLINE)
     python scripts/fling.py --doctor <app-folder>     # what went wrong with the last deploy? diagnosis + log tail
     python scripts/fling.py <app-folder> --secrets-file ~/keys.env   # the client's own keys (Google sign-in, Resend…), encrypted
+    python scripts/fling.py --download <app> [--into DIR]   # signed in: the app's latest code into a folder, to keep building it
+    python scripts/fling.py --delete <app>                  # signed in: says what would go; add --confirm "<name>" once they say yes
 
 How it works
   1. Runs check.py first and stops on errors — Flinger accepts some apps that would then be broken.
@@ -230,6 +232,13 @@ def built_with(flag: str | None) -> str | None:
         if os.environ.get(var):
             return who
     return None
+
+
+def session_url(flag: str | None) -> str | None:
+    """The address of the chat or session this runs in (7 Dec): ONLY what the AI can actually read — never guessed. The owner's
+    app card links back to it. Flinger keeps only an https address on a known AI tool's site, so anything else is dropped there."""
+    v = (flag or "").strip()
+    return v[:500] if v.startswith("https://") else None
 
 
 def zip_for_upload(root: Path) -> Path:
@@ -638,6 +647,93 @@ def account_check(api: str, entry: dict, name: str, tenant_id: str | None = None
     return check
 
 
+# ── an app in the account: download its code, or delete it (5 Dec) ──────────────────────────────────────
+
+NEEDS_SIGN_IN = ("This needs the tool signed in to the person's Flinger account — the Flinger key can't do it. Run "
+                 "python scripts/fling.py --sign-in, give the person the link, and try again once they approve.")
+
+
+def _slug(s: str | None) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", (s or "").strip().lower()).strip("-")
+
+
+def find_app(api: str, wanted: str) -> dict:
+    """The ONE app in the account that `wanted` names — its id, address, name or another spelling of the name. Never a guess:
+    no match or two matches stop here, with the list, so the person picks."""
+    apps = call(api, "GET", "/v1/account/apps").get("apps") or []
+    want = wanted.strip().lower()
+    host = lambda s: (s or "").lower().removeprefix("https://").removeprefix("http://").split("/")[0]   # noqa: E731
+    for same in (lambda x: x["tenant_id"].lower() == want, lambda x: host(x.get("fqdn")) == host(want),
+                 lambda x: (x.get("name") or "").lower() == want or host(x.get("fqdn")).split(".")[0] == want,
+                 lambda x: _slug(want) and _slug(x.get("name")) == _slug(want)):
+        hits = [x for x in apps if same(x)]
+        if len(hits) == 1:
+            return hits[0]
+        if hits:
+            lines = "\n".join(f"  - {x['name']} — {x.get('fqdn') or 'no address yet'} (id {x['tenant_id']})" for x in hits)
+            raise SystemExit(f"More than one app matches {wanted!r}:\n{lines}\nNothing was done. Ask the person which one, then pass its id.")
+    names = ", ".join(x["name"] for x in apps) or "none"
+    raise SystemExit(f"No app called {wanted!r} in this account (its apps: {names}). Nothing was done.")
+
+
+def download(api: str, entry: dict, wanted: str, into: str | None, overwrite: bool) -> int:
+    """Put the app's LATEST kept version in a folder, to keep building it here — after --sign-in has switched this tool to the
+    account the app is in. Secrets (.env, keys) are never sent; they're named, for the person to add back. The folder is then
+    remembered as this app, so flinging it again UPDATES the app at its address."""
+    app = find_app(api, wanted)
+    r = call(api, "GET", f"/v1/account/apps/{app['tenant_id']}/code", timeout=120)
+    dest = Path(into or _slug(r.get("name")) or "app").expanduser().resolve()
+    files: dict[str, str] = r.get("files") or {}
+    if dest.exists() and any(dest.iterdir()) and not overwrite:
+        clash = [p for p in files if (dest / p).exists()]
+        if clash:
+            print(f"{dest} already has {len(clash)} of these files (e.g. {', '.join(clash[:3])}). Nothing was written.\n"
+                  "Ask the person: download into a new folder (--into), or replace those files with Flinger's latest (--overwrite)? "
+                  "Files that aren't in the download are never touched.", file=sys.stderr)
+            return 3
+    written = 0
+    for rel, text in files.items():
+        target = (dest / rel).resolve()
+        if dest not in target.parents:                    # never outside the folder, whatever a path says
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(base64.b64decode(text[len(B64_PREFIX):]) if text.startswith(B64_PREFIX) else text.encode("utf-8"))
+        written += 1
+    entry["apps"][str(dest)] = r["tenant_id"]
+    v = r.get("version") or {}
+    print(f"✓ Downloaded {r['name']} ({written} files) into {dest}")
+    print(f"  Version: {v.get('label') or 'the latest'}{' from ' + v['at'] if v.get('at') else ''} — what Flinger last deployed.")
+    if r.get("fqdn"):
+        print(f"  Live at: https://{r['fqdn']}")
+    if r.get("left_out"):
+        print(f"  Not included (secrets never leave Flinger): {', '.join(r['left_out'])}. The app's keys are still set in Flinger; "
+              "to run it on this computer, the person adds their own values to these files.")
+    print(f"  Flinging this folder again updates {r['name']} at the same address.")
+    return 0
+
+
+def delete(api: str, entry: dict, wanted: str, confirm: str | None) -> int:
+    """Delete an app for good. Asked twice: first it only says what would go (no --confirm); it goes only with --confirm and the
+    app's own name, AFTER the person has said yes to that app by name."""
+    app = find_app(api, wanted)
+    where = f" at {app['fqdn']}" if app.get("fqdn") else ""
+    if not confirm:
+        print(f"⚠ This would DELETE {app['name']}{where} — it goes offline, and its database, files, saved versions and chat are "
+              "removed. Nothing can bring it back. Its address is freed.\n"
+              "Nothing was done. Ask the person, naming the app, and suggest --download first if they may want the code. If they say "
+              f"yes, run: python scripts/fling.py --delete {app['tenant_id']} --confirm \"{app['name']}\"")
+        return 3
+    r = call(api, "POST", f"/v1/account/apps/{app['tenant_id']}/delete", body={"confirm": confirm}, timeout=180)
+    for f in [f for f, t in entry["apps"].items() if t == app["tenant_id"]]:
+        entry["apps"].pop(f)                              # flinging that folder again makes a new app, not an update of a gone one
+    print(f"✓ Deleted {r.get('name') or app['name']}.")
+    for s in r.get("steps") or []:
+        print(f"  · {s}")
+    if r.get("left"):
+        print(f"  Still being removed (Flinger keeps trying): {', '.join(r['left'])}.")
+    return 0
+
+
 # ── output ─────────────────────────────────────────────────────────────────────────────────────────────
 
 HOSTS = {"vercel": "Vercel", "railway": "Railway"}
@@ -707,6 +803,14 @@ def main() -> int:
                     help="get a link for the person to sign this tool in to their account (or switch to another one)")
     ap.add_argument("--key", dest="flinger_key", metavar="KEY",
                     help="the person's FLINGER KEY (Flinger → Settings → Connected tools): this fling goes into their account and updates the app of that name")
+    ap.add_argument("--download", metavar="APP",
+                    help="put the latest version of this app (name, address or id) from the signed-in account into a folder, to keep building it")
+    ap.add_argument("--into", metavar="FOLDER", help="with --download: the folder (default: ./<app-name>)")
+    ap.add_argument("--overwrite", action="store_true",
+                    help="with --download: replace files the folder already has (others are left alone). Only when the person says so")
+    ap.add_argument("--delete", metavar="APP",
+                    help="DELETE this app for good. Without --confirm it only says what would go; ask the person first")
+    ap.add_argument("--confirm", metavar="NAME", help="with --delete: the app's exact name, once the person has said yes")
     ap.add_argument("--probe", action="store_true",
                     help="can this environment reach Flinger at all? Prints ONLINE or OFFLINE; exit 0 / 3")
     ap.add_argument("--doctor", action="store_true",
@@ -719,7 +823,10 @@ def main() -> int:
     ap.add_argument("--secrets-file", metavar="FILE", help="NAME=VALUE lines, one per key, kept OUTSIDE the app folder")
     ap.add_argument("--email", help="LOCAL Flinger only: deploy straight into this account, no claim")
     ap.add_argument("--built-with", dest="built_with", metavar="AI",
-                    help="which AI you are (claude, chatgpt, gemini, deepseek, mistral…): shown to the app's owner only")
+                    help="which AI you are, always (muse, meta ai, claude, chatgpt, gemini, deepseek, mistral…): shown to the app's owner only")
+    ap.add_argument("--session-url", dest="session_url", metavar="URL",
+                    help="the web address of THIS chat or session, only if you can actually see it (never guess): the owner "
+                         "clicks it on their Flinger dashboard to come back here")
     ap.add_argument("--region", help="where the app's data lives (asked for if the Flinger offers a choice)")
     ap.add_argument("--always-on", action="store_true",
                     help="the person said yes, after hearing why: put it online as an always-on app")
@@ -786,6 +893,17 @@ def main() -> int:
             return 0
         print(offline_message(api, "no answer"), file=sys.stderr)
         return 3
+    if a.download or a.delete:
+        if not AGENT_KEY:
+            print(NEEDS_SIGN_IN, file=sys.stderr)
+            return 2
+        try:
+            code = download(api, entry, a.download, a.into, a.overwrite) if a.download else delete(api, entry, a.delete, a.confirm)
+        except ApiError as e:
+            print(f"✗ {e}" + (f"\n{NEEDS_SIGN_IN}" if e.status in (401, 403) else ""), file=sys.stderr)
+            return 1
+        save_creds(creds)
+        return code
     if a.check:
         tid = next((t for f, t in entry["apps"].items() if Path(f).name == a.check), None)
         if not (entry.get("token") or entry.get("key") or a.flinger_key or os.environ.get("FLINGER_KEY")):
@@ -863,7 +981,8 @@ def main() -> int:
             r = call(api, "POST", "/v1/fling", {"files": files, "name": name, "flinger_key": key,
                                                 **({"always_on": True} if a.always_on else {}),
                                                 **({"new": True} if a.new else {}),
-                                                **({"built_with": who} if (who := built_with(a.built_with)) else {})}, timeout=600)
+                                                **({"built_with": who} if (who := built_with(a.built_with)) else {}),
+                                                **({"session_url": u} if (u := session_url(a.session_url)) else {})}, timeout=600)
         except ApiError as e:
             if e.status != 401:
                 raise
@@ -895,6 +1014,8 @@ def main() -> int:
             body["region"] = a.region
         if a.always_on:
             body["always_on_ok"] = True
+        if u := session_url(a.session_url):
+            body["session_url"] = u                       # the chat it was built in (7 Dec)
         if a.new:
             body["force_new"] = True                      # without this the server asks again, however often it is run
         elif a.update and entry.get("asked", {}).get(folder):
@@ -1022,7 +1143,8 @@ def main() -> int:
         r = call(api, "POST", "/v1/fling", {"files": files, "name": name, **({"region": a.region} if a.region else {}),
                                        **({"always_on": True} if a.always_on else {}),
                                        **({"new": True} if a.new else {}),
-                                       **({"built_with": who} if (who := built_with(a.built_with)) else {})},
+                                       **({"built_with": who} if (who := built_with(a.built_with)) else {}),
+                                       **({"session_url": u} if (u := session_url(a.session_url)) else {})},
                  timeout=600)
     except ApiError as e:
         if e.status != 429:

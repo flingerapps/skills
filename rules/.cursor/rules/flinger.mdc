@@ -99,6 +99,13 @@ on without working around the check: it is a bonus.
 6. THEN OFFER WHAT NEXT, one at a time (reference/next.md): claim it; open it on a phone and try its one job; three
    enhancements fitted to this app. After the claim: the flinger-findable skill (https://go.flinger.ai/api/v1/skills/flinger-findable/files/SKILL.md)
    to be found by Google and AI assistants.
+7. AN APP ALREADY ON FLINGER. To keep building one whose code isn't here (a client's, say): `fling.py --sign-in` to the
+   account it is in (the person opens the link and approves), then
+       python3 flinger-skill/scripts/fling.py --download <app> --into <folder>
+   It writes the latest deployed version (secrets stay in Flinger) and remembers the folder: flinging it again updates
+   that app at its address. Read its BRIEF.md and BUILD_LOG.md first. DELETING an app is for good, and only when the person
+   asks: `fling.py --delete <app>` changes nothing and says what would go; tell them, naming the app, and only after they say
+   yes run it again with `--confirm "<exact app name>"`. Never delete to start over or to make room on a plan.
 
 With NO terminal, only the ability to send web requests:
    - the rules:   GET https://go.flinger.ai/api/v1/capabilities?format=text

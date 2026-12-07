@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Flinger deploy rules",
-    "version": "2026-11-27b",
+    "version": "2026-12-06a",
     "description": "What Flinger runs and requires \u2014 fetch before writing a build prompt, and paste the returned text verbatim as its last section. Preflight an app's files, put them online, and read why a deploy failed."
   },
   "servers": [
@@ -200,7 +200,11 @@
                   },
                   "built_with": {
                     "type": "string",
-                    "description": "Which AI you are, e.g. claude, chatgpt, gemini, deepseek, mistral. Optional; shown only to the owner"
+                    "description": "Which AI you are. Always send it: muse, meta ai, claude, chatgpt, gemini, deepseek, mistral\u2026 (inside a coding app, its name: codex, cursor, windsurf, copilot). Shown only to the owner"
+                  },
+                  "session_url": {
+                    "type": "string",
+                    "description": "The web address of THIS chat or session, so the owner can come back to it from their Flinger dashboard. ONLY if you can actually read your own address (a cloud coding session that shows it, say). Never guess, build or remember one: a wrong link is worse than none. Most chats can't see it \u2014 then leave it out. Shown only to the owner"
                   },
                   "flinger_key": {
                     "type": "string",

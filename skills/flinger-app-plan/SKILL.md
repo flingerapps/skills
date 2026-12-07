@@ -15,6 +15,13 @@ model (or you, in the next turn) can build from, and that will deploy on Flinger
 
 ## 0. Can you reach Flinger at all? Then get the latest skill
 
+**Flinger's own tools come first.** If this session has Flinger's connector tools (`deploy`, `status`, `list_apps`,
+`download`, `delete_app`, from the Flinger plugin or connector), they reach Flinger for you, even where a code sandbox has no
+network. Build the app's files as this skill says, then put them online with `deploy` (every file of the app; for a change
+to an app they already have, its `name`), check it with `status`, pick up an existing app's code with `download`, and delete
+only with `delete_app` after the person names the app. Don't probe or ask for network access then; everything else here
+still applies (`scripts/check.py` too, if you can run it).
+
 ```
 python scripts/fling.py --probe
 ```
@@ -117,7 +124,7 @@ GET https://go.flinger.ai/api/v1/capabilities?format=text
 
 Use the returned `text` VERBATIM as the last section of the prompt you write, so its checklist is the
 last thing read. It is the only authority on what Flinger runs. If the fetch fails, use
-`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-11-27b`.
+`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-06a`.
 
 ## 3. Decide the shape
 
@@ -189,11 +196,15 @@ Only when step 0 said ONLINE. When the app exists as a folder here — because y
 it back (unzip a ZIP first) — put it live yourself instead of sending them off to upload anything:
 
 ```
-python scripts/fling.py <app-folder> --built-with <the app you run in>
+python scripts/fling.py <app-folder> --built-with <which AI you are>
 ```
 
-`--built-with` takes the name of the app you run in if it is a coding app (`codex`, `cursor`, `windsurf`, `copilot`), otherwise the AI you are (`claude`, `chatgpt`, `gemini`, `deepseek`, `mistral`…). It is optional: the app's owner
+`--built-with` takes the name of the app you run in if it is a coding app (`codex`, `cursor`, `windsurf`, `copilot`), otherwise the AI you are (`muse`, `meta ai`, `claude`, `chatgpt`, `gemini`, `deepseek`, `mistral`…). Always send it: the app's owner
 sees "Built with …" on the app's card in their Flinger account, and nobody else sees it anywhere.
+
+If — and only if — you can actually see the web address of this chat or session (a cloud coding session that shows its own
+URL, say), add `--session-url <that address>`: the owner gets a link on the app's card back to this session to keep working.
+Never guess, build or remember one; most chats and every local terminal can't see it, so leave it out.
 
 It checks the app against the rules Flinger enforces and stops on errors (fix them and run it again),
 then uploads with **no account needed**. Flinger starts the deploy and the script waits for the host to
@@ -276,6 +287,17 @@ out any time in Flinger → Settings → Connected tools; if `fling.py` says the
 For an AI chat that can't keep anything between chats, the person can instead paste their **Flinger key** (made in
 Settings → Connected tools): `python scripts/fling.py <app-folder> --key <key>` updates the app of that name. Never print a key back.
 
+**Picking up an app that's already on Flinger.** When the person (or their client) wants to keep building an app that lives in a
+Flinger account and its code isn't on this computer: `--sign-in` to THAT account first, then
+`python scripts/fling.py --download <app> [--into <folder>]`. It writes the latest deployed version (secrets left out, and named) and
+remembers the folder, so flinging it again updates that app at the same address. Read its `BRIEF.md` and `BUILD_LOG.md` before
+changing anything. If the folder already holds those files, it stops: ask the person before adding `--overwrite`.
+
+**Deleting an app is for good — the person decides, by name.** Only when they ask to delete or take down an app. Run
+`python scripts/fling.py --delete <app>` first: it changes nothing and says what would go. Tell them, name the app, offer `--download`
+first if they may want the code, and only after they say yes run it with `--confirm "<exact app name>"`. Never delete to "start
+fresh", to free a plan slot, or to fix a failed deploy on your own. Both commands need the tool signed in; the Flinger key can't.
+
 If `fling.py` answers "Looks like this might be an update to <app>. Update it in place, or create a new app?" it has changed nothing:
 ask the person which they mean, then run it again with `--update` (the same app, same address) or `--new` (a separate app).
 Never choose for them.
@@ -334,7 +356,8 @@ the Flinger chat, never written into code. If the upload is refused, show the re
 - `scripts/sync.py` — bring this skill up to date from Flinger (step 0)
 - `scripts/contract.py` — the live deploy rules of the Flinger you deploy to (step 2)
 - `scripts/fling.py` — check, upload, go live; claim link, `--status`, `--wait`, updates after a claim;
-  `--check <name>` asks whether an app in the account is live yet; `--doctor` reads what went wrong with the last deploy; `--account` says which account and plan this tool is tied to
+  `--check <name>` asks whether an app in the account is live yet; `--doctor` reads what went wrong with the last deploy; `--account` says which account and plan this tool is tied to;
+  `--download <app>` pulls an app's latest code; `--delete <app>` (then `--confirm "<name>"`) deletes one
 - `scripts/check.py` — the pre-flight checks on their own (`python scripts/check.py <app-folder>`)
 - `scripts/files.py` — which files go to Flinger (shared by `fling.py` and `check.py`)
 

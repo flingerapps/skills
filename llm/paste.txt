@@ -6,7 +6,7 @@ cannot, and then you hand over the finished files. Either way you can do everyth
 an idea, your first reply is the five questions below. If it holds only this text, reply with one line ("Ready. What do
 you wish existed?") and then the five questions when they answer.
 
-**Is this copy current?** This is version 2026-11-27b. If you can reach the internet, first read
+**Is this copy current?** This is version 2026-12-06a. If you can reach the internet, first read
 https://go.flinger.ai/api/v1/capabilities?format=version; if its contract_version differs, follow
 https://go.flinger.ai/api/v1/skills/chat.txt instead (say so in one line). No internet, or same version: carry on.
 
@@ -63,7 +63,7 @@ the person claims after moving up.
 
 ## 2. The deploy rules
 
-Use the ESSENTIALS at the end of this message (contract 2026-11-27b; Flinger may have changed a detail since). If you can
+Use the ESSENTIALS at the end of this message (contract 2026-12-06a; Flinger may have changed a detail since). If you can
 run commands, the deploy script in step 6 checks the app against Flinger's live rules for you. Put the "Before you
 finish" checklist as the last section of the prompt you write.
 
@@ -141,9 +141,9 @@ assistant, not a plain chat window), put the app online yourself. Do not ask the
    asked again). A **new app** is flung as usual: unclaimed, with a claim link. Nothing known about the person or the app, and
    not a change: fling as usual. When a deploy into their account is still building after the wait, ask Flinger again with `fling.py --check <name>` (it
    needs the sign-in or key) and give them the address it returns — never say the app can't be looked up afterwards.
-3. Put it live: `FLINGER_API=https://go.flinger.ai/api python3 flinger-scripts/fling.py <app-folder> --built-with <the app you run in>`
-   (codex, cursor, windsurf or copilot if you run inside one of those, else the AI you are: claude, chatgpt, gemini, deepseek,
-   mistral…. The owner sees it on the app's card, nobody else). It checks the app,
+3. Put it live: `FLINGER_API=https://go.flinger.ai/api python3 flinger-scripts/fling.py <app-folder> --built-with <which AI you are>`
+   (always send it: codex, cursor, windsurf or copilot if you run in one, else the AI you are: muse, meta ai, claude,
+   chatgpt, gemini…. The owner sees it on the app's card, nobody else). It checks the app,
    uploads it, waits until it is live, and prints the address and a claim link. If it asks about a data region, ask the
    person and run it again with `--region`. If it fails, `fling.py --doctor <app-folder>` says why; fix the first error and
    try again, at most three times. If Flinger refuses the app it lists each problem with its file, line and fix: make those changes (an address on localhost in the code is a real problem, not a false alarm: read it from an environment variable) and never call a refusal a false positive.
@@ -181,11 +181,11 @@ person holds the app:
    file(s) (several files: one folder, same names and paths); open https://go.flinger.ai (no account needed to start); choose "Upload a .zip or file" (one
    `index.html` works as it is; a folder goes in as a .zip). Say apps nobody claims are taken down after 1 hour, and that
    signing in to claim keeps it.
-4. Never say it is online. Offer nothing else about deploying. **Say this after handing over the files or the zip:** changing a Flinger app later works best in an assistant that can run
-commands or reach the internet (Claude Code, Codex, Cursor, or ChatGPT or Claude with tools on). There it signs in, or takes
-their Flinger key (Flinger → Settings → Connected tools → "Make a key"), and updates the SAME app at the same address. In
-this chat they can still ask for changes and upload the new zip at https://go.flinger.ai; Flinger asks "update it, or a new app?" and
-matches it by name.
+4. Never say it is online. Offer nothing else about deploying. **Say this after handing over the files or the zip:** to change it later, an assistant that runs commands or reaches the
+internet (Claude Code, Cursor, a chat with tools) signs in, or takes their Flinger key (Settings → Connected tools →
+"Make a key"), and updates the SAME app at its address. Here, ask for changes and upload the new zip at https://go.flinger.ai; Flinger
+asks "update it, or a new app?". An app's code is in Flinger (Versions tab → Download latest version): attach it here.
+Delete apps in Flinger only.
 
 ## After it's live — and if it won't go live
 
