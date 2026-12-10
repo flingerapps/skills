@@ -125,7 +125,7 @@ GET https://go.flinger.ai/api/v1/capabilities?format=text
 
 Use the returned `text` VERBATIM as the last section of the prompt you write, so its checklist is the
 last thing read. It is the only authority on what Flinger runs. If the fetch fails, use
-`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-10c`.
+`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-10d`.
 
 ## 3. Decide the shape
 

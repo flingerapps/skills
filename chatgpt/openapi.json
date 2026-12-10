@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Flinger deploy rules",
-    "version": "2026-12-10c",
+    "version": "2026-12-10d",
     "description": "What Flinger runs and requires \u2014 fetch before writing a build prompt, and paste the returned text verbatim as its last section. Preflight an app's files, put them online, and read why a deploy failed."
   },
   "servers": [

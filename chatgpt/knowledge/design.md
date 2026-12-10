@@ -57,12 +57,15 @@ Take them from the first of these you can do:
 1. THEIR OWN PHOTOS. Always best. Use every one they send.
 2. MAKE THEM, if you can generate images. Write one art direction for the whole app (subject, light, colours from the palette, camera angle) and use it in every prompt so they look like one set. No words or logos inside the picture. Save the files in the app.
 3. FREE PHOTOS, if you can reach the internet. Search https://api.openverse.org/v1/images/?q=<subject>&license=cc0,pdm (no key; public domain, no credit needed). LOOK at a picture before you use it, download it into the app's images/ folder, and pick a set that shares a light and mood. Close-ups of materials, food, tools and places work; posed smiling strangers do not.
-4. DRAWN ART, when you can do none of these: a deterministic pattern generated from the item's own name (stripes, arcs, a monogram, a halftone) in two palette colours, so every item differs and the same name always draws the same art. Never a grey box, and never an emoji standing in for a picture.
+4. NONE, when you can do none of these: design the page so it doesn't need them. No placeholder, grey box, drawn stand-in or space held for a picture that isn't there. Fill the screen with what you have: very large type, whole bands of palette colour, the real prices, hours and items set big, a tight layout with no empty columns.
 - NEVER write an image address from memory, or use a placeholder service (picsum, pravatar, source.unsplash.com): it shows a broken or random picture. If you haven't seen it load, don't use it.
 - HONEST: a made or free picture sets the mood. It is never passed off as their actual product, premises, staff, customer or past work, and never sits beside a testimonial. When you hand over, say which pictures are stand-ins and how to swap in their own.
-- Every item that could have a picture — a dish, a product, a service, a person, a post — has an image slot the owner fills from the admin, uploaded straight to storage. Their upload replaces the stand-in.
+- Every item that could have a picture — a dish, a product, a service, a person, a post — has an image slot the owner fills from the admin, uploaded straight to storage. The page shows the slot only once there is a picture in it.
 - Crop to one aspect ratio per set, save as WebP or JPEG no wider than 1600px (aim under 250KB each), set width and height so nothing jumps, lazy-load everything below the first screen, and give every one a real alt description.
 - Text over a picture sits on a calm area or a gradient scrim, and passes contrast.
+
+NEVER HIDE THE PAGE BEHIND ITS ANIMATION
+Everything is visible in the plain HTML and CSS. The script that animates something sets its hidden starting state itself, only after its library has loaded, and a 2-second timer shows anything still hidden. A broken script must cost the movement, never the words. Scroll the finished page top to bottom and check that every section appears.
 
 PICTURES THAT MOVE
 Pick one or two, not all of them. Transform, opacity and clip-path only; show the still picture under prefers-reduced-motion.

@@ -6,7 +6,7 @@ cannot, and then you hand over the finished files. Either way you can do everyth
 an idea, your first reply is the four questions below. If it holds only this text, reply with one line ("Ready. What
 should it do?") and then the other questions when they answer.
 
-**Is there a fuller version?** This is the short form, version 2026-12-10c. If you can reach the internet, first read
+**Is there a fuller version?** This is the short form, version 2026-12-10d. If you can reach the internet, first read
 https://go.flinger.ai/api/v1/skills/full.txt: it is the complete, current text (design guide, looks, UI libraries) and
 replaces this one (say so in one line). Can't reach it? Carry on with this.
 
@@ -64,7 +64,7 @@ the person claims after moving up.
 
 ## 2. The deploy rules
 
-Use the ESSENTIALS at the end of this message (contract 2026-12-10c; Flinger may have changed a detail since). If you can
+Use the ESSENTIALS at the end of this message (contract 2026-12-10d; Flinger may have changed a detail since). If you can
 run commands, the deploy script in step 6 checks the app against Flinger's live rules for you. Put the "Before you
 finish" checklist as the last section of the prompt you write.
 
@@ -212,7 +212,7 @@ ESSENTIALS (the full guides are not included in this paste)
   Empty lists show two or three believable entries marked "Example", with one "Clear examples" control. The confirmation
   after the main action is warm and specific ("Got it, Priya — 2 croissants, ready at 9am"). If visitors can send anything,
   the owner has a phone-friendly view of it with a count of what's new.
-- Pictures if it sells or shows something: theirs, generated, or free ones you saw load. Never a URL from memory.
+- Pictures: theirs, generated, or free ones you saw load; else no empty slots. Never hide text until a script shows it.
 - A simple page: ONE `index.html`, CSS and JavaScript inside it, no build step.
 
 ## POLICY
@@ -435,12 +435,15 @@ Take them from the first of these you can do:
 1. THEIR OWN PHOTOS. Always best. Use every one they send.
 2. MAKE THEM, if you can generate images. Write one art direction for the whole app (subject, light, colours from the palette, camera angle) and use it in every prompt so they look like one set. No words or logos inside the picture. Save the files in the app.
 3. FREE PHOTOS, if you can reach the internet. Search https://api.openverse.org/v1/images/?q=<subject>&license=cc0,pdm (no key; public domain, no credit needed). LOOK at a picture before you use it, download it into the app's images/ folder, and pick a set that shares a light and mood. Close-ups of materials, food, tools and places work; posed smiling strangers do not.
-4. DRAWN ART, when you can do none of these: a deterministic pattern generated from the item's own name (stripes, arcs, a monogram, a halftone) in two palette colours, so every item differs and the same name always draws the same art. Never a grey box, and never an emoji standing in for a picture.
+4. NONE, when you can do none of these: design the page so it doesn't need them. No placeholder, grey box, drawn stand-in or space held for a picture that isn't there. Fill the screen with what you have: very large type, whole bands of palette colour, the real prices, hours and items set big, a tight layout with no empty columns.
 - NEVER write an image address from memory, or use a placeholder service (picsum, pravatar, source.unsplash.com): it shows a broken or random picture. If you haven't seen it load, don't use it.
 - HONEST: a made or free picture sets the mood. It is never passed off as their actual product, premises, staff, customer or past work, and never sits beside a testimonial. When you hand over, say which pictures are stand-ins and how to swap in their own.
-- Every item that could have a picture — a dish, a product, a service, a person, a post — has an image slot the owner fills from the admin, uploaded straight to storage. Their upload replaces the stand-in.
+- Every item that could have a picture — a dish, a product, a service, a person, a post — has an image slot the owner fills from the admin, uploaded straight to storage. The page shows the slot only once there is a picture in it.
 - Crop to one aspect ratio per set, save as WebP or JPEG no wider than 1600px (aim under 250KB each), set width and height so nothing jumps, lazy-load everything below the first screen, and give every one a real alt description.
 - Text over a picture sits on a calm area or a gradient scrim, and passes contrast.
+
+NEVER HIDE THE PAGE BEHIND ITS ANIMATION
+Everything is visible in the plain HTML and CSS. The script that animates something sets its hidden starting state itself, only after its library has loaded, and a 2-second timer shows anything still hidden. A broken script must cost the movement, never the words. Scroll the finished page top to bottom and check that every section appears.
 
 PICTURES THAT MOVE
 Pick one or two, not all of them. Transform, opacity and clip-path only; show the still picture under prefers-reduced-motion.
@@ -1022,8 +1025,8 @@ Keep text on a calm area, keep the contrast, and show a still version under `pre
 
 ## Imagery (no_photos, stock_images)
 Add pictures: a large one on the first screen and one per thing offered. In order: the owner's own; ones you generate, in one art direction;
-public-domain photos from `https://api.openverse.org/v1/images/?q=<subject>&license=cc0,pdm`, looked at and downloaded into the app; drawn art only if
-you can do none of those. No placeholder services (picsum, pravatar), no address from memory, no posed strangers, and never pass a stand-in off as their
+public-domain photos from `https://api.openverse.org/v1/images/?q=<subject>&license=cc0,pdm`, looked at and downloaded into the app. If you can do
+none of those, design without pictures: no placeholder or empty slot, just large type and bands of colour. Never hide text until a script reveals it. No placeholder services (picsum, pravatar), no address from memory, no posed strangers, and never pass a stand-in off as their
 real product or people. Then give one or two of them movement: a slow hero zoom, a clip-path reveal on scroll, or a hover zoom, still under reduced motion.
 
 ## Copy (filler_copy, repeats, button_words, emoji_icons)
@@ -1126,7 +1129,7 @@ FLINGER DESIGN GUIDE (for a build that has no Flinger skill). Use it before you 
    ON A LANDING PAGE use whole bands of palette colour rather than scattered accents, make the headline or the key numbers the picture, use a gradient only with a job (joining two sections' colours, a corner glow, a closing glow), and use real prices, hours, photos and answers.
 4. USE THE LIBRARIES, don't hand-roll what a good one already does. For a static app: `motion` (vanilla animate/scroll/inView) for one hand-built effect; plain CSS keyframes. Showcase pages: Lenis for smooth scroll; a Haikei SVG background from the client's own world; 3dicons for a playful illustration. Working tools: Uiverse (Galaxy repo) loaders and toggles. Keep the first screen under 100 KB of CSS and JavaScript, give a reduced-motion version, and add a THIRD-PARTY.md naming each library with its licence. Never copy a library's code into the app and never use one in a sample or template. GSAP only when `motion` can't do it AND the app charges nobody for access.
 5. AVOID THE TELLS of generated design: a purple-to-blue gradient; Inter on everything; a row of three identical feature cards; emoji used as icons; the same large radius on everything; dark ground with one electric-bright accent and small spaced-out capital labels; headlines tracked so tight the words touch; text touching the screen edge on a phone; section headings that don't share a left edge; drawn shapes where a real photograph belongs; one flat colour behind the whole first screen (give it depth: a pattern, grain, soft light or a slow animated background such as React Bits Aurora, Silk or Dot Grid on a React app, in CSS on a plain page).
-   ADD PICTURES to anything that sells or shows something, big on the first screen: the owner's photos, else ones you generate in one style, else public-domain ones (https://api.openverse.org/v1/images/?q=SUBJECT&license=cc0,pdm) saved in the app. Never an image address from memory, or a stand-in passed off as their product or people. Give one a slow zoom or scroll reveal.
+   ADD PICTURES to anything that sells or shows something, big on the first screen: the owner's photos, else ones you generate in one style, else public-domain ones (https://api.openverse.org/v1/images/?q=SUBJECT&license=cc0,pdm) saved in the app, else none and no empty slot. Never a URL from memory or a fake of their product. Never hide text until a script reveals it.
 6. AFTER IT IS LIVE call `design_review`. Pilot opens the app at phone, tablet and desktop width, scores technical health and craft, says what to fix, and suggests other looks with a prompt for each. Findings carry a priority: P0 broken, P1 health, P2 craft, P3 polish; work them in that order, one move at a time (typeset, layout, animate, colorize, distill, imagery, copy, states). Also design the empty, loading, error and success state of every list and form. Fix what it names and ask again; it is done at grade A. Before you hand over, check it yourself too: 320 to 1920px wide, light and dark if it has both, a visible focus ring on every control, a complete still page under reduced motion, no layout jump while loading. Pilot measures, it doesn't judge taste.
 
 THE LOOKS

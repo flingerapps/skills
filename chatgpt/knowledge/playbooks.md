@@ -89,8 +89,8 @@ Keep text on a calm area, keep the contrast, and show a still version under `pre
 
 ## Imagery (no_photos, stock_images)
 Add pictures: a large one on the first screen and one per thing offered. In order: the owner's own; ones you generate, in one art direction;
-public-domain photos from `https://api.openverse.org/v1/images/?q=<subject>&license=cc0,pdm`, looked at and downloaded into the app; drawn art only if
-you can do none of those. No placeholder services (picsum, pravatar), no address from memory, no posed strangers, and never pass a stand-in off as their
+public-domain photos from `https://api.openverse.org/v1/images/?q=<subject>&license=cc0,pdm`, looked at and downloaded into the app. If you can do
+none of those, design without pictures: no placeholder or empty slot, just large type and bands of colour. Never hide text until a script reveals it. No placeholder services (picsum, pravatar), no address from memory, no posed strangers, and never pass a stand-in off as their
 real product or people. Then give one or two of them movement: a slow hero zoom, a clip-path reveal on scroll, or a hover zoom, still under reduced motion.
 
 ## Copy (filler_copy, repeats, button_words, emoji_icons)
