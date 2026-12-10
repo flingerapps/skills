@@ -88,8 +88,10 @@ background. On a React app take one from React Bits (Aurora, Silk, Dot Grid, Squ
 Keep text on a calm area, keep the contrast, and show a still version under `prefers-reduced-motion`. One background, never a stack of effects.
 
 ## Imagery (no_photos, stock_images)
-The business's own photographs, or none. No placeholder services (picsum, pravatar), no stock people. A drawn figure in a box reads as a
-placeholder: use a real photo, or typography, or leave the space.
+Add pictures: a large one on the first screen and one per thing offered. In order: the owner's own; ones you generate, in one art direction;
+public-domain photos from `https://api.openverse.org/v1/images/?q=<subject>&license=cc0,pdm`, looked at and downloaded into the app; drawn art only if
+you can do none of those. No placeholder services (picsum, pravatar), no address from memory, no posed strangers, and never pass a stand-in off as their
+real product or people. Then give one or two of them movement: a slow hero zoom, a clip-path reveal on scroll, or a hover zoom, still under reduced motion.
 
 ## Copy (filler_copy, repeats, button_words, emoji_icons)
 Say what the person gets in a customer's words. Ban "seamless", "elevate", "unlock", "empower", "streamline". Buttons say what happens

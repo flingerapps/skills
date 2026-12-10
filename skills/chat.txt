@@ -6,7 +6,7 @@ cannot, and then you hand over the finished files. Either way you can do everyth
 an idea, your first reply is the four questions below. If it holds only this text, reply with one line ("Ready. What
 should it do?") and then the other questions when they answer.
 
-**Is there a fuller version?** This is the short form, version 2026-12-10b. If you can reach the internet, first read
+**Is there a fuller version?** This is the short form, version 2026-12-10c. If you can reach the internet, first read
 https://go.flinger.ai/api/v1/skills/full.txt: it is the complete, current text (design guide, looks, UI libraries) and
 replaces this one (say so in one line). Can't reach it? Carry on with this.
 
@@ -64,7 +64,7 @@ the person claims after moving up.
 
 ## 2. The deploy rules
 
-Use the ESSENTIALS at the end of this message (contract 2026-12-10b; Flinger may have changed a detail since). If you can
+Use the ESSENTIALS at the end of this message (contract 2026-12-10c; Flinger may have changed a detail since). If you can
 run commands, the deploy script in step 6 checks the app against Flinger's live rules for you. Put the "Before you
 finish" checklist as the last section of the prompt you write.
 
@@ -212,6 +212,7 @@ ESSENTIALS (the full guides are not included in this paste)
   Empty lists show two or three believable entries marked "Example", with one "Clear examples" control. The confirmation
   after the main action is warm and specific ("Got it, Priya — 2 croissants, ready at 9am"). If visitors can send anything,
   the owner has a phone-friendly view of it with a count of what's new.
+- Pictures if it sells or shows something: theirs, generated, or free ones you saw load. Never a URL from memory.
 - A simple page: ONE `index.html`, CSS and JavaScript inside it, no build step.
 
 ## POLICY
