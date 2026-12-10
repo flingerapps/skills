@@ -55,7 +55,7 @@ and check a component's dependencies before installing it.
 
 Pilot's design review (`reference/pick-a-look.md` §0) lists findings with a priority. Work them in order: **P0** broken, **P1** a health
 problem (people can't use it), **P2** a craft problem (it works but looks generated), **P3** polish. Each playbook below is one move.
-Do one move at a time, put it live, and ask for the review again.
+Do one move at a time. Only the first review calls for these; later ones list small improvements, so make just those and keep the look.
 
 ## Fix first (P0, P1): no taste needed
 - **overflow, wrapped, targets, contrast, focus, labels**: do exactly what the finding's `fix` says. Do not restyle while fixing.
