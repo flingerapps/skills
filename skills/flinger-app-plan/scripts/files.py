@@ -15,7 +15,9 @@ from pathlib import Path
 # Directories never worth uploading: dependencies, build output, caches, VCS, virtualenvs.
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", ".nuxt", ".svelte-kit", ".output",
              ".vercel", ".turbo", ".cache", ".parcel-cache", "coverage", "__pycache__", ".pytest_cache",
-             ".mypy_cache", ".venv", "venv", "env", ".idea", ".vscode", "__MACOSX"}
+             ".mypy_cache", ".venv", "venv", "env", ".idea", ".vscode", "__MACOSX",
+             # AI tools' own folders (an installed design helper lives here): never part of the app
+             ".claude", ".impeccable", ".cursor", ".agents", ".agent", ".gemini"}
 # Files Flinger discards at upload anyway, plus secrets.
 # NOT .wasm (18 Nov): an app's own engine (a text reader, a PDF viewer, SQLite) is carried, as Flinger's upload now does.
 SKIP_FILE = re.compile(r"(\.(zip|lockb|map|node|pyc)$|^\.DS_Store$|^\._)", re.I)

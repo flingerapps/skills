@@ -32,8 +32,8 @@ here, and stop asking. Never ask twice in a chat, never retry in a loop.
    of their own beside the app (not inside it). Nothing is installed and nothing is piped into a shell:
        mkdir -p flinger-skill/scripts flinger-skill/reference
        get() { curl -fsSL -A flinger-skill https://go.flinger.ai/api/v1/skills/flinger-app-plan/files/$1 -o flinger-skill/$1; }
-       for f in SKILL.md flinger.json scripts/check.py scripts/contract.py scripts/files.py scripts/fling.py scripts/sync.py; do get $f; done
-       for n in contract craft credentials design doctor handover ideas next notifications policy runtime ui-toolkit; do get reference/$n.md; done
+       for f in SKILL.md flinger.json scripts/check.py scripts/contract.py scripts/files.py scripts/fling.py scripts/sync.py scripts/check_licences.py; do get $f; done
+       for n in contract craft credentials design doctor handover ideas next notifications pick-a-look policy runtime ui-libraries ui-toolkit; do get reference/$n.md; done
    Read flinger-skill/SKILL.md and follow it: the questions to ask first, the deploy rules, how to design it, and the
    steps below. You may offer to install it as a skill instead (ask first): download https://go.flinger.ai/api/v1/skills/install.sh to a
    file, read it, then run `bash <file> --for X`, with X the tool you are: claude, codex, cursor, gemini, copilot or
@@ -91,8 +91,8 @@ on without working around the check: it is a bonus.
    enter them: the person adds them in Flinger, or you run
        python3 flinger-skill/scripts/fling.py --secrets-file <file outside the app>
    (or --secret-env NAME). Never print, repeat or store a value in the app. Details: reference/credentials.md in the skill.
-6. THEN OFFER WHAT NEXT, one at a time (reference/next.md): claim it; open it on a phone and try its one job; three
-   enhancements fitted to this app. After the claim: the flinger-findable skill (https://go.flinger.ai/api/v1/skills/flinger-findable/files/SKILL.md)
+6. THEN OFFER WHAT NEXT, one at a time (reference/next.md): claim it; open it on a phone and try its one job; show three
+   looks for the main screen (reference/pick-a-look.md); three enhancements fitted to this app. After the claim: the flinger-findable skill (https://go.flinger.ai/api/v1/skills/flinger-findable/files/SKILL.md)
    to be found by Google and AI assistants.
 7. AN APP ALREADY ON FLINGER. To keep building one whose code isn't here (a client's, say): `fling.py --sign-in` to the
    account it is in (the person opens the link and approves), then

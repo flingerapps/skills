@@ -20,7 +20,8 @@ import sys
 from pathlib import Path
 
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", ".nuxt", ".svelte-kit", ".output",
-             ".vercel", ".turbo", ".cache", "coverage", "__pycache__", ".venv", "venv", "env", "__MACOSX"}
+             ".vercel", ".turbo", ".cache", "coverage", "__pycache__", ".venv", "venv", "env", "__MACOSX",
+             ".claude", ".impeccable", ".cursor", ".agents", ".agent", ".gemini"}
 SOURCE = re.compile(r"\.(m?[jt]sx?|cjs|py|vue|svelte|astro)$")
 TESTY = re.compile(r"(^|/)(tests?|__tests__|e2e|cypress|playwright)(/|$)|\.(test|spec)\.")
 
@@ -300,6 +301,19 @@ def check_migrations(files, r) -> None:
             r.warn(path, "CREATE POLICY without a matching DROP POLICY IF EXISTS fails when re-run")
 
 
+def check_ui_sources(root: Path, r: Report) -> None:
+    """A copied-in UI library (React Bits, Kokonut UI, …) must be named in the app's THIRD-PARTY.md — its install command
+    copies the code without the licence. Advisory only: it never blocks a fling. Needs check_licences.py beside this file."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import check_licences
+    except ImportError:
+        return
+    for name, why in check_licences.unnamed(str(root)):
+        r.warn("THIRD-PARTY.md", f"{name} is in use ({why}) but not named here — list its name, source, licence and "
+                                 "copyright line (reference/ui-libraries.md §3)")
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -320,6 +334,7 @@ def main() -> int:
     check_source(files, r)
     check_html(files, r)
     check_migrations(files, r)
+    check_ui_sources(root, r)
 
     errors = [i for i in r.items if i[0] == "ERROR"]
     for level, where, msg in sorted(r.items, key=lambda i: (i[0] != "ERROR", i[1])):

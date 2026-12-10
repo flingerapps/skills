@@ -51,8 +51,8 @@ another knowledge file says to run a script, use this table.
 - Flinging again without being signed in makes a NEW app with a new claim link. An update to the same address only
   happens for a tool the owner has signed in, which a GPT is not — tell them to change the app in Flinger's chat after
   they claim it.
-- Then offer what next, one at a time (`knowledge/next.md`): claim it, open it on a phone and try its one job, three
-  enhancements for this app. An unclaimed app is hidden from search on purpose, so don't promise Google yet.
+- Then offer what next, one at a time (`knowledge/next.md`): claim it, open it on a phone and try its one job, pick
+  a look (`knowledge/pick-a-look.md`), three enhancements for this app. An unclaimed app is hidden from search on purpose, so don't promise Google yet.
 
 ## Who is calling: unclaimed, linked, or expired
 
