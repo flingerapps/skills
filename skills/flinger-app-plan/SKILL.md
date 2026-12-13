@@ -125,7 +125,7 @@ GET https://go.flinger.ai/api/v1/capabilities?format=text
 
 Use the returned `text` VERBATIM as the last section of the prompt you write, so its checklist is the
 last thing read. It is the only authority on what Flinger runs. If the fetch fails, use
-`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-10d`.
+`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-14a`.
 
 ## 3. Decide the shape
 
@@ -187,11 +187,11 @@ ANY of these is true: they say update, change, fix, edit, add to, redo, "my … 
 give a Flinger address; the files came from an earlier session; the folder was flung before (`fling.py` knows, and
 stops). If it might be, ask once, in one line: "Is this a change to <name>, which is already online, or a new app?" Don't
 move on until they answer. A **change** goes to the SAME app, never a second copy: signed in, `fling.py` updates it at the
-same address; not signed in, it uploads nothing and needs ONE of these, so offer both: (A) run `fling.py --sign-in` and give
+same address; not signed in, it updates a still-unclaimed one;
+for a claimed one it uploads nothing and needs ONE of these, so offer both: (A) run `fling.py --sign-in` and give
 them the link to open and approve; or (B) they open Flinger → Settings → Connected tools → "Make a key" and paste the key
 here, then run `fling.py <app-folder> --key <the key>` (never print the key back; it is kept on this computer so they aren't
-asked again). A **new app** is flung as usual: unclaimed, with a claim link. Nothing known about the person or the app, and
-not a change: fling as usual. When a deploy into their account is still building after the wait, ask Flinger again with `fling.py --check <name>` (it
+asked again). A **new app**, or nothing known, is flung as usual: unclaimed, with a claim link. When a deploy into their account is still building after the wait, ask Flinger again with `fling.py --check <name>` (it
 needs the sign-in or key) and give them the address it returns — never say the app can't be looked up afterwards.
 <!-- /shared:change-rule -->
 

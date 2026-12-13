@@ -163,6 +163,19 @@ def adopt_agent(entry: dict, creds: dict, r: dict) -> None:
         save_creds(creds)
 
 
+def still_unclaimed(api: str, entry: dict, folder: str, name: str) -> bool:
+    """True when this folder's app is still waiting to be claimed and sending it again will update it (14 Dec): Flinger
+    matches this tool's key and the name, so the same address and claim link stay. Anything unsure is False."""
+    p = entry["pending"].get(folder) or {}
+    if not (p.get("updatable") and p.get("name") == name and entry.get("agent_key")):
+        return False
+    try:
+        st = call(api, "GET", f"/v1/fling/{p['claim_id']}", headers={"x-poll-secret": p["poll_secret"]})
+    except ApiError:
+        return False
+    return st.get("state") == "open"
+
+
 def refresh_session(api: str, entry: dict, creds: dict) -> bool:
     """A linked agent never needs a new claim link: its key asks for a fresh session."""
     if not entry.get("agent_key"):
@@ -1124,7 +1137,9 @@ def main() -> int:
     # account that holds it. A second unclaimed copy would be a different app at a different address with a fresh one-hour
     # countdown — never what a person editing their app wants. So nothing is uploaded: the person signs in OR pastes their key
     # (either), and it is kept. `--new` is the way to say "no, a separate app".
-    if not a.new and not plan_full and (folder in entry["pending"] or folder in entry["apps"]):
+    # Not claimed yet? Then it is sent again and updates that same app (14 Dec).
+    if (not a.new and not plan_full and (folder in entry["pending"] or folder in entry["apps"])
+            and not (folder not in entry["apps"] and still_unclaimed(api, entry, folder, name))):
         before = (entry["pending"].get(folder) or {}).get("fqdn")
         print(f"This folder was flung before{f' ({before})' if before else ''}, so this looks like a CHANGE to that app, and this tool "
               "isn't signed in to the account that owns it. Nothing was uploaded.\n\n"
@@ -1165,6 +1180,9 @@ def main() -> int:
     adopt_agent(entry, creds, r)
     if r.get("needs_region"):
         return ask_region(r["needs_region"])
+    if r.get("action") == "still_building":
+        print(r.get("reply", ""))
+        return 1
     if r.get("action") == "need_always_on_choice":
         return ask_always_on(r.get("reply", ""))
     if r.get("claimed"):
@@ -1190,6 +1208,8 @@ def main() -> int:
         return 1
     entry["pending"][folder] = {k: r[k] for k in ("claim_id", "poll_secret", "claim_url", "expires_at")}
     entry["pending"][folder]["fqdn"] = r.get("fqdn")
+    entry["pending"][folder]["name"] = name
+    entry["pending"][folder]["updatable"] = bool(r.get("redeploy_note"))   # this Flinger updates it in place (14 Dec)
     entry["pending"][folder]["ai_waiting"] = r.get("ai_waiting_for_claim") or []
     save_creds(creds)
     show(r.get("reply", ""), r.get("fqdn"), r.get("deploy_target"), r.get("missing_secrets") or [])

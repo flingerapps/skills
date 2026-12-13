@@ -6,7 +6,7 @@ cannot, and then you hand over the finished files. Either way you can do everyth
 an idea, your first reply is the four questions below. If it holds only this text, reply with one line ("Ready. What
 should it do?") and then the other questions when they answer.
 
-**Is there a fuller version?** This is the short form, version 2026-12-10d. If you can reach the internet, first read
+**Is there a fuller version?** This is the short form, version 2026-12-14a. If you can reach the internet, first read
 https://go.flinger.ai/api/v1/skills/full.txt: it is the complete, current text (design guide, looks, UI libraries) and
 replaces this one (say so in one line). Can't reach it? Carry on with this.
 
@@ -64,7 +64,7 @@ the person claims after moving up.
 
 ## 2. The deploy rules
 
-Use the ESSENTIALS at the end of this message (contract 2026-12-10d; Flinger may have changed a detail since). If you can
+Use the ESSENTIALS at the end of this message (contract 2026-12-14a; Flinger may have changed a detail since). If you can
 run commands, the deploy script in step 6 checks the app against Flinger's live rules for you. Put the "Before you
 finish" checklist as the last section of the prompt you write.
 
@@ -136,11 +136,11 @@ assistant, not a plain chat window), put the app online yourself. Do not ask the
    give a Flinger address; the files came from an earlier session; the folder was flung before (`fling.py` knows, and
    stops). If it might be, ask once, in one line: "Is this a change to <name>, which is already online, or a new app?" Don't
    move on until they answer. A **change** goes to the SAME app, never a second copy: signed in, `fling.py` updates it at the
-   same address; not signed in, it uploads nothing and needs ONE of these, so offer both: (A) run `fling.py --sign-in` and give
+   same address; not signed in, it updates a still-unclaimed one;
+   for a claimed one it uploads nothing and needs ONE of these, so offer both: (A) run `fling.py --sign-in` and give
    them the link to open and approve; or (B) they open Flinger → Settings → Connected tools → "Make a key" and paste the key
    here, then run `fling.py <app-folder> --key <the key>` (never print the key back; it is kept on this computer so they aren't
-   asked again). A **new app** is flung as usual: unclaimed, with a claim link. Nothing known about the person or the app, and
-   not a change: fling as usual. When a deploy into their account is still building after the wait, ask Flinger again with `fling.py --check <name>` (it
+   asked again). A **new app**, or nothing known, is flung as usual: unclaimed, with a claim link. When a deploy into their account is still building after the wait, ask Flinger again with `fling.py --check <name>` (it
    needs the sign-in or key) and give them the address it returns — never say the app can't be looked up afterwards.
 3. Put it live: `FLINGER_API=https://go.flinger.ai/api python3 flinger-scripts/fling.py <app-folder> --built-with <which AI you are>`
    (always send it: codex, cursor, windsurf or copilot if you run in one, else the AI you are: muse, meta ai, claude,

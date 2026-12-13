@@ -6,7 +6,7 @@ cannot, and then you hand over the finished files. Either way you can do everyth
 an idea, your first reply is the four questions below. If it holds only this text, reply with one line ("Ready. What
 should it do?") and then the other questions when they answer.
 
-**Is there a fuller version?** This is the short form, version 2026-12-10d. If you can reach the internet, first read
+**Is there a fuller version?** This is the short form, version 2026-12-14a. If you can reach the internet, first read
 https://go.flinger.ai/api/v1/skills/full.txt: it is the complete, current text (design guide, looks, UI libraries) and
 replaces this one (say so in one line). Can't reach it? Carry on with this.
 
@@ -64,7 +64,7 @@ the person claims after moving up.
 
 ## 2. The deploy rules
 
-Use the ESSENTIALS at the end of this message (contract 2026-12-10d; Flinger may have changed a detail since). If you can
+Use the ESSENTIALS at the end of this message (contract 2026-12-14a; Flinger may have changed a detail since). If you can
 run commands, the deploy script in step 6 checks the app against Flinger's live rules for you. Put the "Before you
 finish" checklist as the last section of the prompt you write.
 
@@ -136,11 +136,11 @@ assistant, not a plain chat window), put the app online yourself. Do not ask the
    give a Flinger address; the files came from an earlier session; the folder was flung before (`fling.py` knows, and
    stops). If it might be, ask once, in one line: "Is this a change to <name>, which is already online, or a new app?" Don't
    move on until they answer. A **change** goes to the SAME app, never a second copy: signed in, `fling.py` updates it at the
-   same address; not signed in, it uploads nothing and needs ONE of these, so offer both: (A) run `fling.py --sign-in` and give
+   same address; not signed in, it updates a still-unclaimed one;
+   for a claimed one it uploads nothing and needs ONE of these, so offer both: (A) run `fling.py --sign-in` and give
    them the link to open and approve; or (B) they open Flinger → Settings → Connected tools → "Make a key" and paste the key
    here, then run `fling.py <app-folder> --key <the key>` (never print the key back; it is kept on this computer so they aren't
-   asked again). A **new app** is flung as usual: unclaimed, with a claim link. Nothing known about the person or the app, and
-   not a change: fling as usual. When a deploy into their account is still building after the wait, ask Flinger again with `fling.py --check <name>` (it
+   asked again). A **new app**, or nothing known, is flung as usual: unclaimed, with a claim link. When a deploy into their account is still building after the wait, ask Flinger again with `fling.py --check <name>` (it
    needs the sign-in or key) and give them the address it returns — never say the app can't be looked up afterwards.
 3. Put it live: `FLINGER_API=https://go.flinger.ai/api python3 flinger-scripts/fling.py <app-folder> --built-with <which AI you are>`
    (always send it: codex, cursor, windsurf or copilot if you run in one, else the AI you are: muse, meta ai, claude,
@@ -1005,11 +1005,11 @@ fade-and-rise on everything: if everything moves, nothing leads.
 
 ## Colorize (stock_look, purple_gradient, round_everything)
 One ground, one accent taken from the business's own world, one text colour. No purple-to-blue gradient, no gradient headline, no glowing
-blobs. If you remove the neon, do not replace it with cream paper and an italic serif: that is the same habit with the opposite costume.
+blobs. Cream paper with an italic serif is just as common a default, so don't reach for that either.
 
-## Distill (kpi_hero, numbered_labels, new_pill, overcorrected, paper_edition)
+## Distill (kpi_hero, numbered_labels, new_pill, paper_edition)
 Take a trick away. Cut the strip of big numbers unless each number is true and specific. Drop "01, 02, 03" unless the order matters. Drop the
-"New" pill. Keep at most one of: italic accent word, spaced capital labels, pill buttons.
+"New" pill. Set headlines and labels plainly.
 
 ## Background (plain_background)
 The first screen needs something behind the words: a pattern or grain in the palette's own colours, soft light, a photograph, or a slow animated
@@ -1114,7 +1114,7 @@ FLINGER DESIGN GUIDE (for a build that has no Flinger skill). Use it before you 
    - WRITE A ONE-LINE DESIGN READ: audience, product, mood, colour approach.
    - NAME THE KIND OF SCREEN: sell (landing, pricing, campaign: bold and richly animated), operate (dashboard, form, admin: calm and fast; sketch 2 or 3 directions with their content and let them choose), read (docs, articles: type first), or showcase (portfolio: the work is the picture, the chrome stays quiet).
    - SHOW A SHORT PLAN, then build without waiting: the sections, each section's colour, one or two scroll effects, the memorable moment.
-1. NAME THE DEFAULT you are refusing: what the top three sites in this trade share (structure, palette, type). Then do something else on purpose.
+1. KNOW THE CROWD BEFORE YOU LEAVE IT: write down the layout, colours and fonts the best-known sites in this trade have in common, then deliberately choose otherwise.
    A WORKING TOOL needs fast feedback and little else: don't animate for its own sake. A sell or showcase page is the opposite:
    - ON A SELL OR SHOWCASE PAGE (landing, campaign, launch, product, pricing, portfolio), THE DEFAULT IS AMBITIOUS, EVEN WHEN THE PERSON SAYS NOTHING ABOUT MOTION OR 3D. Build it live, animation-rich and scroll-driven: a pinned or travelling hero, scenes that change as you scroll, an animated textured background, hover and drag that answer, numbers that count, type that moves. If the page is about a physical thing (a can, bottle, shoe, watch, device, car, a building, a dish), make that thing the 3D hero, drawn in code (see THREE_D). If it is not a physical thing, build the one memorable moment from the client's own world instead, and add 3D only when it earns its place. Say what you chose in the short plan and offer to calm it down; never ask first whether they want motion. A plain page with fade-ups is a failure here, not a safe choice. This does NOT apply to a working tool (operate): that stays calm and fast.
 2. CHOOSE ONE LOOK from the list below, from the trade and not from habit. Use its exact tokens, layout, motion and picture direction. Name the one object the app is about and one signature moment.
@@ -1132,11 +1132,11 @@ THE LOOKS
 - **Garden** (light ground, serif type, orange accent). sage, unhurried, alive: uneven corners, soft shadow, leaf and clay colours. Tokens: fonts Lora + Nunito Sans; ground #F4F7F0; surface #FFFFFF; text #1F2A22; accent #B4653A; radius 20px. Layout: one generous centred statement, uneven rounded sections, plenty of air between them. Motion: slow rises of 12px with soft easing, nothing faster than half a second. Pictures: natural light, plants, hands and textures; muted greens and clay. Signature: it breathes: generous space and uneven corners.
 - **Arcade** (dark ground, sans type, green accent). dark, precise, quick: an instrument, numbers that line up. Tokens: fonts Space Grotesk + Inter; ground #0B0D10; surface #151A20; text #F2F5F8; accent #C7F751; radius 12px. Layout: an instrument panel: stat tiles across the top and one aligned table of the working data below. Motion: numbers that count up once and bars that fill to their value; a quick 150ms response to every press. Pictures: none needed; data is the picture. At most one high-contrast photo cropped tight. Signature: a well-made instrument: quick, exact, aligned.
 - **Terminal** (dark ground, mono type, green accent). monospaced, dense, for people who like tools. Tokens: fonts JetBrains Mono; ground #0A0F0C; surface #111A14; text #D8E8DC; accent #3DF58B; radius 4px. Layout: dense monospaced rows in one column, a prompt line at the top, keyboard hints in the margin. Motion: lines that type in once, a blinking caret, and nothing else moving. Pictures: none; text and tables only. Signature: one phosphor colour doing all the work.
-- **Editorial minimal** (warm ground, serif type, red accent). Swiss print: warm paper, ink, one vermilion accent, hairline grid, numbered sections. Tokens: fonts Fraunces + IBM Plex Mono; ground #F6F1E7; surface #FBF8F1; text #1B1A17; accent #D2452B; radius 2px. Layout: numbered sections on a hairline grid, a large serif headline, narrow text columns and wide margins. Motion: headlines revealed by a clip wipe as they enter, hairlines drawing across, no bounce. Pictures: one large, well-cropped photograph per section, with a caption in small caps. Signature: numbered sections on a hairline grid.
+- **Editorial minimal** (warm ground, serif type, red accent). Swiss print: warm paper, ink, one vermilion accent, hairline grid. Tokens: fonts Fraunces + IBM Plex Mono; ground #F6F1E7; surface #FBF8F1; text #1B1A17; accent #D2452B; radius 2px. Layout: sections on a hairline grid, a large serif headline, narrow text columns and wide margins. Motion: headlines revealed by a clip wipe as they enter, hairlines drawing across, no bounce. Pictures: one large, well-cropped photograph per section, with a caption in small caps. Signature: a strict hairline grid with one vermilion mark.
 - **Quiet luxury** (warm ground, serif type, yellow accent). private-bank annual report: ivory, deep ink, brass accent, serif with italic flourishes. Tokens: fonts Cormorant Garamond + Jost; ground #F7F3EA; surface #FFFDF8; text #14213D; accent #A8803A; radius 2px. Layout: a single centred statement, one brass hairline, huge margins, sections separated by space alone. Motion: very slow fades and 8px rises over 900ms; the brass line draws itself once. Pictures: a few dark, still, high-end photographs with deep shadows; never a collage. Signature: restraint: one brass line, a great deal of space.
 - **Japanese minimal** (light ground, serif type, red accent). wabi-sabi: rice paper, sumi ink, one seal-red mark, negative space as the layout. Tokens: fonts Shippori Mincho + Noto Sans JP; ground #F5F2EA; surface #FBF9F3; text #232220; accent #B7312C; radius 0px. Layout: one column, a vertical rule, a single seal-red mark, and silence around the text. Motion: ink-like wipes and a long, slow fade; the seal appears last. Pictures: a single quiet object photographed on plain paper. Signature: a single seal-red mark and silence around it.
 - **Dark tech** (dark ground, sans type, blue accent). near-black, hairline borders, mono metadata, one restrained accent. Tokens: fonts Geist + Geist Mono; ground #0A0A0B; surface #111113; text #EDEDEF; accent #6AA7FF; radius 8px. Layout: a bento of hairline cards: one big metric, two small, a mono metadata strip across the top. Motion: a subtle glow that follows the pointer, numbers that tick up, a thin progress line. Pictures: product screenshots on a dark ground with a faint grid. Signature: hairlines and mono metadata; the accent used once.
-- **Corporate trust** (light ground, sans type, blue accent). white, one deep-blue accent, evidence tables, compliance chips, restraint as the brand. Tokens: fonts Source Serif 4 + Source Sans 3; ground #FFFFFF; surface #F7F9FC; text #14202E; accent #1B4DB1; radius 6px. Layout: a clear headline, a row of real numbers, an evidence table and compliance chips; restraint everywhere else. Motion: a 200ms fade-in and nothing that loops. Pictures: real staff and real premises, evenly lit; no handshake photos. Signature: evidence over decoration: a real number near every claim.
+- **Corporate trust** (light ground, sans type, blue accent). white, one deep-blue accent, evidence tables, compliance chips, restraint as the brand. Tokens: fonts Source Serif 4 + Source Sans 3; ground #FFFFFF; surface #F7F9FC; text #14202E; accent #1B4DB1; radius 6px. Layout: a clear headline, real numbers written into the sentences they prove, an evidence table and compliance chips; restraint everywhere else. Motion: a 200ms fade-in and nothing that loops. Pictures: real staff and real premises, evenly lit; no handshake photos. Signature: evidence over decoration: a real number near every claim.
 - **Playful colour** (light ground, display type, pink accent). sticker-poster: giant heavy type, thick ink outlines, two saturated inks, hard offset shadows. Tokens: fonts Bricolage Grotesque + DM Sans; ground #FFF6E0; surface #FFFFFF; text #16120C; accent #FF4D8D; radius 14px. Layout: giant type beside a chunky picture, hard offset shadows, buttons that look pressable. Motion: buttons that press down into their shadow, stickers that pop in with a small overshoot. Pictures: bold flat illustration or cut-out photos with thick outlines. Signature: giant type and a hard offset shadow.
 - **Neo-brutalism** (light ground, sans type, yellow accent). ink-bordered everything, 6px hard shadows, one hot and one cool accent, chunky pills. Tokens: fonts Space Grotesk + Work Sans; ground #FFFBEA; surface #FFFFFF; text #0B0B0B; accent #FFD23F; radius 8px. Layout: ink-outlined boxes with 6px hard shadows, big pills, a hot colour next to a cool one. Motion: boxes that shift 4px on hover, a marquee strip, no easing longer than 150ms. Pictures: cut-out photos with an ink outline and a flat colour behind them. Signature: everything outlined in ink with a hard shadow.
 - **Retro print** (warm ground, display type, orange accent). riso / 70s-80s: warm stock, pigment inks, halftone dots, misregistered offsets, stamps. Tokens: fonts Rubik + DM Mono; ground #F4E9D3; surface #FBF3E2; text #2B1D14; accent #E4572E; radius 4px. Layout: a printed-poster grid with halftone dots, stamped labels and a rule between every block. Motion: a slow drifting marquee of the key words and a stamp that lands on the headline. Pictures: duotone halftone photographs in two inks. Signature: halftone dots and a stamped detail.

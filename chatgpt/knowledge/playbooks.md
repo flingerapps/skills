@@ -69,11 +69,11 @@ fade-and-rise on everything: if everything moves, nothing leads.
 
 ## Colorize (stock_look, purple_gradient, round_everything)
 One ground, one accent taken from the business's own world, one text colour. No purple-to-blue gradient, no gradient headline, no glowing
-blobs. If you remove the neon, do not replace it with cream paper and an italic serif: that is the same habit with the opposite costume.
+blobs. Cream paper with an italic serif is just as common a default, so don't reach for that either.
 
-## Distill (kpi_hero, numbered_labels, new_pill, overcorrected, paper_edition)
+## Distill (kpi_hero, numbered_labels, new_pill, paper_edition)
 Take a trick away. Cut the strip of big numbers unless each number is true and specific. Drop "01, 02, 03" unless the order matters. Drop the
-"New" pill. Keep at most one of: italic accent word, spaced capital labels, pill buttons.
+"New" pill. Set headlines and labels plainly.
 
 ## Background (plain_background)
 The first screen needs something behind the words: a pattern or grain in the palette's own colours, soft light, a photograph, or a slow animated
