@@ -6,7 +6,7 @@ cannot, and then you hand over the finished files. Either way you can do everyth
 an idea, your first reply is the four questions below. If it holds only this text, reply with one line ("Ready. What
 should it do?") and then the other questions when they answer.
 
-**Is there a fuller version?** This is the short form, version 2026-12-14a. If you can reach the internet, first read
+**Is there a fuller version?** This is the short form, version 2026-12-17b. If you can reach the internet, first read
 https://go.flinger.ai/api/v1/skills/full.txt: it is the complete, current text (design guide, looks, UI libraries) and
 replaces this one (say so in one line). Can't reach it? Carry on with this.
 
@@ -64,7 +64,7 @@ the person claims after moving up.
 
 ## 2. The deploy rules
 
-Use the ESSENTIALS at the end of this message (contract 2026-12-14a; Flinger may have changed a detail since). If you can
+Use the ESSENTIALS at the end of this message (contract 2026-12-17b; Flinger may have changed a detail since). If you can
 run commands, the deploy script in step 6 checks the app against Flinger's live rules for you. Put the "Before you
 finish" checklist as the last section of the prompt you write.
 
@@ -262,28 +262,19 @@ leave out the part that makes it one of these. That is the same as building it.
 | Custom domains   | none                       | 3                                          | 10                      |
 | Flinger badge    | on apps                    | none                                       | none                    |
 
-**Plus (the beta).** While the beta runs, every account that has signed in and claimed an app is on **Plus**: any number of
-apps, with or without a server side, and the Flinger banner stays. Plus is not something anyone picks or buys. People outside
-the beta, and every unclaimed link, stay on Free or Pro, and the limits above and below apply to them in full. So:
-`fling.py --account` saying "Plus plan" means no app limit; "Free plan" or "Pro plan" means the table above. (An admin can raise
-one account's numbers; `--account` always prints the numbers that account really has.)
+**Plus (the beta):** while it runs, accounts that signed in and claimed an app have no app limit; unclaimed links and everyone else follow the table above. `fling.py --account` prints what an account really has.
 
-"Pages-only" is a menu, a portfolio, a landing page — what the browser shows as it is. "A server side" is anything that
-needs something running behind the page: sign-ins with their own accounts, orders saved in a database, an API.
+"Pages-only": a menu, a portfolio, a landing page. "A server side": anything running behind the page (accounts, a database, an API).
 
-**Plan around it, without asking.** Assume the person starts with an unclaimed link, which is Free. The ONLY way to know
-more is `python scripts/fling.py --account`, which prints the account and its plan; so if you can run commands, run it
-BEFORE you choose what to build. Never ask the person which plan they are on: most can't answer. Then:
+**Plan around it, without asking.** Assume an unclaimed link, which is Free. If you can run commands, run
+`python scripts/fling.py --account` BEFORE you choose what to build. Never ask the person which plan they are on. Then:
 
 - Signed in and the plan covers a server side (accounts, a database, an API): build the full version.
-- Signed in but the plan is FULL (no room for another app, or for this kind): **build it anyway and fling it.** Flinger puts it up as an
-  unclaimed app and says so (`fling.py` prints "your plan is full … I put it up as an unclaimed app"). Give the person the claim link
-  and tell them in one line: they open it, see their plan options (or free some room), and the app is theirs straight after. Don't stop,
-  don't ask them to delete something first, and don't shrink the app to fit.
-- Anything else (a chat with no tools, a tool that isn't signed in, or Free): build what the idea needs and put it online
-  as an unclaimed link, as always. If Flinger refuses because the app has a server side, it says so in words: tell the
-  person plainly, offer the pages-only version, and say that signing in and claiming the app in an account that includes
-  a server side keeps the full one. Don't send the same app again.
+- Signed in but the plan is FULL: **build it anyway and fling it.** Flinger puts it up unclaimed and says so. Give the person the
+  claim link in one line: they open it, see their plan options (or free some room), and it's theirs. Don't stop, ask them to delete something, or shrink the app.
+- Anything else (no tools, not signed in, or Free): build what the idea needs and put it up as an unclaimed link. If Flinger
+  refuses the server side, tell the person plainly, offer the pages-only version, and say claiming it in an account that
+  includes a server side keeps the full one. Don't send the same app again.
 - In a chat with no tools, an app with sign-in or a database is handed over like any other, with one added line before the
   files: "This one has sign-in and a database, so you'll need to sign in at go.flinger.ai first. If Flinger says your plan
   doesn't cover it, come back and I'll make the simpler version."
@@ -321,9 +312,16 @@ a Deno app, a .NET app, an Elixir app, a Java app, a Laravel app, a PHP app, a R
 ## What cannot run, and what to build instead
 
 **Redis** — Cache in Postgres, or a signed cookie. (An app requiring it cannot deploy at all.)
-**Background queues (BullMQ, Celery, Sidekiq)** — A status column and a 'process next' action.
+**Background queues (BullMQ, Celery, Sidekiq)** — Timed work (a reminder each morning): a `Cron:` line in FLING.md. Anything else: a status column and a 'process next' action.
 **A persistent filesystem** — Object storage — see the storage capability.
-**Work longer than about 30 seconds in one request** — Split it into steps the person triggers.
+**Work longer than about 60 seconds in one request** — Split it into steps; stream long AI answers.
+
+## Flinger already does these: never build them or send the person elsewhere
+- Email (confirmations, reminders): Flinger sends it for claimed apps, no account. Server code: the `resend` package or POST
+  `${process.env.RESEND_BASE_URL || 'https://api.resend.com'}/emails` with RESEND_API_KEY; Flinger fills both and sets the
+  sender. Never ask for a sender address, a Resend account or that key.
+- Timed jobs: a FLING.md line `Cron: 0 1 * * * /api/remind` (UTC). Flinger calls it on schedule; one request, safe to run twice.
+- QR codes and posters: Flinger's Share button makes them and counts scans. Send the person there; don't build one.
 
 ## Content the owner can change: /admin
 

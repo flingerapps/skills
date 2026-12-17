@@ -1,6 +1,6 @@
 # Flinger deploy rules — fallback copy
 
-_Bundled from 2026-12-14a. The live contract at https://go.flinger.ai/api/v1/capabilities?format=text always wins._
+_Bundled from 2026-12-17b. The live contract at https://go.flinger.ai/api/v1/capabilities?format=text always wins._
 
 ## What Flinger runs — choose only from this
 
@@ -94,9 +94,9 @@ a Deno app, a .NET app, an Elixir app, a Java app, a Laravel app, a PHP app, a R
 ## What cannot run, and what to build instead
 
 **Redis** — Cache in Postgres, or a signed cookie. (An app requiring it cannot deploy at all.)
-**Background queues (BullMQ, Celery, Sidekiq)** — A status column and a 'process next' action.
+**Background queues (BullMQ, Celery, Sidekiq)** — Timed work (a reminder each morning): a `Cron:` line in FLING.md. Anything else: a status column and a 'process next' action.
 **A persistent filesystem** — Object storage — see the storage capability.
-**Work longer than about 30 seconds in one request** — Split it into steps the person triggers.
+**Work longer than about 60 seconds in one request** — Split it into steps; stream long AI answers.
 
 ## Content the owner can change: /admin
 
@@ -150,4 +150,4 @@ a Deno app, a .NET app, an Elixir app, a Java app, a Laravel app, a PHP app, a R
 
 In your own words — warm, short, no jargon — tell them: it's ready; if you could run commands, give them the live link and the claim link; if not, a .zip to upload at go.flinger.ai; for any change, come back to this chat and put the new version up the same way (same link, data kept); and Flinger keeps the previous version, so they can go back.
 
-*Flinger contract 2026-12-14a — fetched from `/v1/capabilities`, generated from the platform's own code.*
+*Flinger contract 2026-12-17b — fetched from `/v1/capabilities`, generated from the platform's own code.*

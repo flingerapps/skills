@@ -772,7 +772,9 @@ def show(reply: str, fqdn: str | None, target: str | None, missing: list) -> Non
     print("\nFlinger says:\n  " + (reply or "").replace("\n", "\n  "))
     if missing:
         names = [m.get("name", m) if isinstance(m, dict) else m for m in missing]
-        print(f"Still needs: {', '.join(map(str, names))} — added in the Flinger chat, never in code")
+        print(f"Still needs: {', '.join(map(str, names))} — never in the code. Ask the person (an admin password is one they make "
+              "up), put NAME=value lines in a file OUTSIDE the app folder, and run this again with --secrets-file <that file>: "
+              "the keys go in with the app.")
 
 
 def ask_region(options: list, reply: str = "") -> int:
@@ -992,6 +994,7 @@ def main() -> int:
         # THE ACCOUNT KEY (6 Nov): made by the owner. This fling goes into their account and updates the app of that name.
         try:
             r = call(api, "POST", "/v1/fling", {"files": files, "name": name, "flinger_key": key,
+                                                **({"secrets": secrets} if secrets else {}),   # with the app (17 Dec): an /admin password can't wait
                                                 **({"always_on": True} if a.always_on else {}),
                                                 **({"new": True} if a.new else {}),
                                                 **({"built_with": who} if (who := built_with(a.built_with)) else {}),
@@ -1027,6 +1030,8 @@ def main() -> int:
             body["region"] = a.region
         if a.always_on:
             body["always_on_ok"] = True
+        if secrets:
+            body["secrets"] = secrets                     # with the app (17 Dec): Flinger won't put an /admin up without its password
         if u := session_url(a.session_url):
             body["session_url"] = u                       # the chat it was built in (7 Dec)
         if a.new:
@@ -1127,7 +1132,7 @@ def main() -> int:
                     warn_if_database_incomplete(api, entry, folder, tenant_id)
                 else:
                     show_doctor(doctor_report(api, entry, folder, tenant_id))
-            if ok and secrets:
+            if ok and secrets and not body.get("secrets"):   # sent with the app (17 Dec): already on it
                 ok = give_keys(api, entry, folder, secrets, a.live_timeout)
             if ok:
                 next_steps(name, fqdn, claimed=True)
@@ -1156,6 +1161,7 @@ def main() -> int:
     print(f"Flinging {len(files)} files to {api} (no account needed)…")
     try:
         r = call(api, "POST", "/v1/fling", {"files": files, "name": name, **({"region": a.region} if a.region else {}),
+                                       **({"secrets": secrets} if secrets else {}),   # with the app (17 Dec): an /admin password can't wait
                                        **({"always_on": True} if a.always_on else {}),
                                        **({"new": True} if a.new else {}),
                                        **({"built_with": who} if (who := built_with(a.built_with)) else {}),
@@ -1240,7 +1246,7 @@ def main() -> int:
     print(f"\nClaim it:    {r['claim_url']}")
     print("             Open this, sign in, and the app moves into your account with its chat.\n"
           "             Unclaimed, it's taken down in 1 hour.")
-    if ok and secrets:
+    if ok and secrets and not r.get("keys_taken"):
         ok = give_keys(api, entry, folder, secrets, a.live_timeout)
     if ok:
         next_steps(name, r.get("fqdn"), claimed=False)

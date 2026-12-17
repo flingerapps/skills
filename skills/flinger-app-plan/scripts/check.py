@@ -39,17 +39,17 @@ DECLINED = [
 CANNOT_RUN_NODE = {
     "redis": "Redis isn't available — cache in Postgres or a signed cookie",
     "ioredis": "Redis isn't available — cache in Postgres or a signed cookie",
-    "bullmq": "background queues can't run — use a status column and a 'process next' action",
-    "bull": "background queues can't run — use a status column and a 'process next' action",
+    "bullmq": "background queues can't run — timed work goes in a `Cron:` line in FLING.md; anything else, a status column and a 'process next' action",
+    "bull": "background queues can't run — timed work goes in a `Cron:` line in FLING.md; anything else, a status column and a 'process next' action",
     "node-cron": "cron can't run — do the work when the page is next opened and show when it last ran",
     "cron": "cron can't run — do the work when the page is next opened and show when it last ran",
     "agenda": "scheduled jobs can't run — do the work when the page is next opened",
 }
 CANNOT_RUN_PY = {
     "redis": CANNOT_RUN_NODE["redis"],
-    "celery": "background queues can't run — use a status column and a 'process next' action",
-    "rq": "background queues can't run — use a status column and a 'process next' action",
-    "dramatiq": "background queues can't run — use a status column and a 'process next' action",
+    "celery": "background queues can't run — timed work goes in a `Cron:` line in FLING.md; anything else, a status column and a 'process next' action",
+    "rq": "background queues can't run — timed work goes in a `Cron:` line in FLING.md; anything else, a status column and a 'process next' action",
+    "dramatiq": "background queues can't run — timed work goes in a `Cron:` line in FLING.md; anything else, a status column and a 'process next' action",
     "apscheduler": "scheduled jobs can't run — do the work when the page is next opened",
 }
 TEST_TOOLING = {"playwright", "@playwright/test", "puppeteer", "cypress"}
