@@ -287,6 +287,43 @@ def check_html(files, r) -> None:
         return
 
 
+MARKUP = re.compile(r"\.(html?|[jt]sx|vue|svelte|astro)$")
+SPARKLE = re.compile("✨|❇|⭐|sparkles?(-icon|icon)?\\b|<Sparkles?\\b", re.I)
+ODD_COPYRIGHT = re.compile(r"all rights? reversed|copyright\s+\d{4}\s+yoursite|yourbrand|your ?company ?name|made by me\b", re.I)
+PICTURE_FILE = re.compile(r"\.(png|jpe?g|webp|avif|gif|mp4|webm)$", re.I)
+LANDING_WORDS = re.compile(r"\b(hero|pricing|testimonials?|book (a|now)|order now|menu|portfolio|get started|our (work|services|story))\b", re.I)
+
+
+def check_design_tells(files, r) -> None:
+    """The tells of a generated site (reference: 'Vibe Coded Website Report'). Advisory only: it never blocks a fling."""
+    pages = {p: t for p, t in files.items() if MARKUP.search(p) and not TESTY.search(p)}
+    if not pages:
+        return
+    dead, sparkles, odd = [], [], []
+    for path, text in pages.items():
+        if re.search(r"""href=["'](#|javascript:void\(0\);?|)["']""", text) and re.search(r"(instagram|twitter|facebook|linkedin|youtube|tiktok|github)", text, re.I):
+            dead.append(path)
+        elif re.search(r"""(instagram|twitter|facebook|linkedin|youtube|tiktok)[^<]{0,120}href=["']#["']|href=["']#["'][^>]{0,120}(instagram|twitter|facebook|linkedin|youtube|tiktok)""", text, re.I):
+            dead.append(path)
+        if SPARKLE.search(text):
+            sparkles.append(path)
+        if ODD_COPYRIGHT.search(text):
+            odd.append(path)
+    if dead:
+        r.warn(dead[0], "a social icon or link points at \"#\" — it does nothing when clicked. Link the real profile or remove the icon")
+    if sparkles:
+        r.warn(sparkles[0], "a sparkle emoji or icon is used as decoration — the most recognisable tell of a generated page. Use one icon set or none")
+    if odd:
+        r.warn(odd[0], "the footer or copyright line reads like a placeholder (\"All right reversed\", \"YourBrand\", \"Made by me\"). Write the real owner and year")
+    blob = "\n".join(pages.values())
+    if re.search(r"testimonial", blob, re.I) and not re.search(r"<cite|role|job-?title|linkedin\.com/in/|\bCEO\b|\bowner\b|\bmanager\b|\bfounder\b", blob, re.I):
+        r.warn(next(iter(pages)), "there are testimonials with no job title, company or link — they read as invented. Use real, attributable quotes or leave the section out")
+    has_picture = any(PICTURE_FILE.search(p) for p in files) or re.search(r"<(img|video|picture)\b|url\(\s*['\"]?[^)]*\.(png|jpe?g|webp|avif)", blob, re.I)
+    if not has_picture and LANDING_WORDS.search(blob) and len(pages) >= 1:
+        r.warn(next(iter(pages)), "no photograph, picture or video is in the app. If this page sells or shows something, add a large first-screen picture and one per item "
+               "(the owner's own, then generated in one style, then public-domain from api.openverse.org saved into the app) — reference/design.md, PICTURES")
+
+
 def check_migrations(files, r) -> None:
     for path, sql in files.items():
         if not path.endswith(".sql") or not re.search(r"(^|/)(supabase/migrations|migrations|drizzle)/", path):
@@ -333,6 +370,7 @@ def main() -> int:
     check_env(files, r)
     check_source(files, r)
     check_html(files, r)
+    check_design_tells(files, r)
     check_migrations(files, r)
     check_ui_sources(root, r)
 

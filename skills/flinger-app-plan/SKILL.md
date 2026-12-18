@@ -125,7 +125,7 @@ GET https://go.flinger.ai/api/v1/capabilities?format=text
 
 Use the returned `text` VERBATIM as the last section of the prompt you write, so its checklist is the
 last thing read. It is the only authority on what Flinger runs. If the fetch fails, use
-`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-17b`.
+`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-18b`.
 
 ## 3. Decide the shape
 
@@ -337,6 +337,11 @@ them), tell the person where to get them and the exact sign-in return address to
 then get the values in — the person adds them in Flinger, or hands them to you and you run
 `python scripts/fling.py --secrets-file <file outside the app>` (or `--secret-env NAME`). Never print, repeat or store a value
 in the app.
+
+**An /admin password needs no question.** If the app has an owner page and you send it with no password, Flinger makes up a temporary
+one and says so in its reply. Tell the person that password once, in your answer, and that they can change it any time in Flinger
+under Keys once they have claimed the app. This is the one value you do say out loud; never write it into a file or the app. If the
+person already told you a password they want, send it with `--secrets-file` and Flinger uses theirs.
 
 **What next — offer it, don't just stop at the link.** `fling.py` prints these when the app is live; relay them one at a
 time, in this order (`reference/next.md` has the detail):
